@@ -7,7 +7,8 @@ allowed-tools: [Bash]
 Run this silently. If `$1` is empty, show available backends from `/_/presets`.
 
 ```sh
-[ -z "$PROXY_PRESET_SECRET" ] && { echo "Set PROXY_PRESET_SECRET in env"; exit 1; }
+PROXY_PRESET_SECRET="${PROXY_PRESET_SECRET:-$(~/bin/op get llm-proxy-preset PROXY_PRESET_SECRET 2>/dev/null)}"
+[ -z "$PROXY_PRESET_SECRET" ] && { echo "Set PROXY_PRESET_SECRET in env or add it to 1Password (item llm-proxy-preset)"; exit 1; }
 [ -z "$1" ] && { echo "Usage: /preset <backend|off>"; echo ""; curl -sS "$ANTHROPIC_BASE_URL/_/presets" | python3 -c "import sys,json;[print(\" \"+b) for b in json.load(sys.stdin).get(\"presets\",{})]; print(\" off\")" 2>/dev/null; exit 1; }
 T="preset_$(printf %s "$CLAUDE_CODE_SESSION_ID" | openssl dgst -sha256 -hmac "$PROXY_PRESET_SECRET" | cut -d" " -f2)"
 R=$(curl -sS -w "
